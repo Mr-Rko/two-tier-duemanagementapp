@@ -13,11 +13,11 @@ app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "fallback_secret")
 
 DB_CONFIG = {
-    'dbname': os.getenv("DB_NAME"),
-    'user': os.getenv("DB_USER"),
-    'password': os.getenv("DB_PASSWORD"),
-    'host': os.getenv("DB_HOST", "localhost"),
-    'port': int(os.getenv("DB_PORT", 5432))
+    'dbname': os.environ.get("POSTGRES_DB"),
+    'user': os.environ.get("POSTGRES_USER"),
+    'password': os.environ.get("POSTGRES_PASSWORD"),
+    'host': os.environ.get("DB_HOST", "localhost"),
+    'port': int(os.environ.get("DB_PORT", 5432))
 }
 
 def get_db():
@@ -219,5 +219,5 @@ def delete_daily(id):
     conn.commit();cur.close();conn.close()
     return redirect(url_for('daily_records'))
 
-if __name__=="__main__":
-    app.run(debug=True)
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
