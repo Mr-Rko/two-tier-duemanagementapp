@@ -1,0 +1,46 @@
+version: "3.8"
+
+
+services:
+  postgres:
+    container_name: postgres
+    image: postgres
+    environment:
+      POSTGRES_USER: "root"
+      POSTGRES_PASSWORD: "root"
+      POSTGRES_DB: "mydb"
+    ports: 
+      - "5432:5432"
+    volumes: 
+      - presql:/var/lib/postgresql
+      - ./db-init:/docker-entrypoint-initdb.d
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "root", "-d", "mydb"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+  
+  flask:
+    build:
+      context: .
+    container_name: smart-tools-twotier
+    ports:
+      - "5000:5000"
+    environment:
+      POSTGRES_USER: "root"
+      POSTGRES_PASSWORD: "root"
+      DB_HOST: postgres
+      POSTGRES_DB: "mydb"
+    networks:
+      - data
+    depends_on:
+      - postgres
+
+volumes:
+  presql:
+
+networks:
+  data:
